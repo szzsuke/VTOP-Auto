@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>VTOP Auto</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap');
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0d0f14;--surface:#151820;--border:#252a35;
+      --accent:#f04a4a;--accent2:#3dd6f5;--danger:#ff5566;
+      --text:#e8edf5;--muted:#6b7589;--radius:10px;
+    }
+    body{width:300px;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow:hidden}
+
+    /* Header */
+    .header{background:linear-gradient(135deg,#1a1f2e,#0d1220);padding:16px 20px 12px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+    .header::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(74,240,160,.15),transparent 70%)}
+    .header-row{display:flex;align-items:center;gap:10px}
+    .logo{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+    .title{font-size:15px;font-weight:800}
+    .subtitle{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.08em;margin-top:2px}
+
+    /* Status */
+    .status-bar{display:flex;align-items:center;gap:6px;margin:12px 20px 0;padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted)}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background .3s}
+    .dot.saved{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+    .dot.empty{background:var(--danger)}
+
+    /* Form */
+    .form-body{padding:14px 20px 0;display:flex;flex-direction:column;gap:10px}
+    .field-group{display:flex;flex-direction:column;gap:4px}
+    label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace}
+    input[type=text],input[type=password]{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+    input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,240,160,.12)}
+    input::placeholder{color:#3a4055}
+    .pw-wrap{position:relative}
+    .pw-wrap input{padding-right:38px}
+    .toggle-pw{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:2px;transition:color .2s}
+    .toggle-pw:hover{color:var(--accent)}
+
+    /* Role selector */
+    .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .role-btn{
+      padding:8px 6px;border-radius:8px;border:1px solid var(--border);
+      background:var(--surface);color:var(--muted);font-family:'Syne',sans-serif;
+      font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;
+      display:flex;align-items:center;justify-content:center;gap:5px;
+    }
+    .role-btn:hover{border-color:var(--accent);color:var(--text)}
+    .role-btn.active{
+      border-color:var(--accent);background:rgba(74,240,160,.1);
+      color:var(--accent);box-shadow:0 0 0 1px rgba(74,240,160,.2);
+    }
+
+    /* Buttons */
+    .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 20px 6px}
+    .btn{padding:9px 12px;border-radius:var(--radius);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .15s;text-align:center}
+    .btn-primary{background:var(--accent);color:#060a10}
+    .btn-primary:hover{background:#f78484;transform:translateY(-1px);box-shadow:0 4px 14px rgba(74,240,160,.3)}
+    .btn-ghost{background:transparent;color:var(--danger);border:1px solid rgba(255,85,102,.3)}
+    .btn-ghost:hover{background:rgba(255,85,102,.08);border-color:var(--danger)}
+
+    /* Toast */
+    .toast{margin:0 20px 8px;padding:8px 12px;border-radius:7px;font-size:11px;font-family:'Space Mono',monospace;display:none;align-items:center;gap:7px}
+    .toast.success{background:rgba(74,240,160,.1);border:1px solid rgba(74,240,160,.3);color:var(--accent);display:flex}
+    .toast.error{background:rgba(255,85,102,.1);border:1px solid rgba(255,85,102,.3);color:var(--danger);display:flex}
+
+    /* Steps */
+    .divider{height:1px;background:var(--border);margin:0 20px}
+    .steps{padding:10px 20px 14px;display:flex;flex-direction:column;gap:5px}
+    .step{display:flex;align-items:flex-start;gap:8px;font-size:10px;color:#8992a8;line-height:1.5}
+    .step-n{min-width:16px;height:16px;border-radius:4px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;font-size:9px;font-family:'Space Mono',monospace;color:var(--accent);flex-shrink:0;margin-top:1px;padding:0 2px}
+    .step-n.ai{color:var(--accent2);border-color:rgba(61,214,245,.3)}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    
+    <div>
+      <div class="title">   VTOP Auto </div>
+      
+    </div>
+  </div>
+</div>
+
+<div style="padding:12px 20px 0">
+  <div class="status-bar">
+    <div class="dot" id="statusDot"></div>
+    <span id="statusText">Checking saved settings…</span>
+  </div>
+</div>
+
+<div class="form-body">
+
+  <!-- Role selector -->
+  <div class="field-group">
+    <label>Login As</label>
+    <div class="role-grid">
+      <button class="role-btn" data-role="student"> Student</button>
+      <button class="role-btn" data-role="employee"> Employee</button>
+      <button class="role-btn" data-role="parent">Parent</button>
+      <button class="role-btn" data-role="alumni"> Alumni</button>
+    </div>
+  </div>
+
+  <!-- Credentials -->
+  <div class="field-group">
+    <label for="usernameInput">Registration / ID</label>
+    <input type="text" id="usernameInput" placeholder="VTOP Username" autocomplete="off" spellcheck="false"/>
+  </div>
+  <div class="field-group">
+    <label for="passwordInput">Password</label>
+    <div class="pw-wrap">
+      <input type="password" id="passwordInput" placeholder="Your VTOP password" autocomplete="off"/>
+      <button class="toggle-pw" id="togglePw">👁</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="btn-row">
+  <button class="btn btn-primary" id="saveBtn">Save &amp; Enable</button>
+  <button class="btn btn-ghost"   id="clearBtn">Clear</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="divider"></div>
+
+
+
+<script src="popup.js"></script>
+</body>
+</html>
