@@ -267,7 +267,7 @@
         console.warn('[VTOP] CAPTCHA image never loaded — reloading');
         location.reload();
       }
-    }, 2000);
+    }, 1500);
 
     onElement('img.form-control.img-fluid', el => {
       const ob = new MutationObserver(() => {
