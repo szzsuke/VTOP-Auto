@@ -254,7 +254,7 @@
   }
 
   /* ─── Reload guard ──────────────────────────────────────────────────────
-     If the CAPTCHA image src is never populated after 8s, the page
+     If the CAPTCHA image src is never populated after 2s, the page
      loaded broken — reload it. This is the ONLY timeout in the script.
   ─────────────────────────────────────────────────────────────────────── */
   function installReloadGuard() {
@@ -267,7 +267,7 @@
         console.warn('[VTOP] CAPTCHA image never loaded — reloading');
         location.reload();
       }
-    }, 8000);
+    }, 2000);
 
     onElement('img.form-control.img-fluid', el => {
       const ob = new MutationObserver(() => {
